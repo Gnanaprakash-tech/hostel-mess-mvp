@@ -1,0 +1,10 @@
+name: mess_core
+description: Shared code (login, database access, theme) for the mess app and the admin panel
+version: 0.1.0
+publish_to: none
+environment:
+  sdk: ">=3.3.0 <4.0.0"
+dependencies:
+  flutter:
+    sdk: flutter
+  http: ^1.2.0

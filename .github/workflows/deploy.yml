@@ -1,0 +1,43 @@
+# Builds both Flutter web apps in the cloud (nothing to install on your computer)
+# and deploys each one, together with the secure server file, to Vercel.
+name: Build and deploy
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: bash setup.sh
+      - run: |
+          (cd apps/mess_app && flutter build web --release)
+          (cd apps/admin_panel && flutter build web --release)
+      - name: Assemble the two sites (web files + server file)
+        run: |
+          for pair in mess_app:main admin_panel:admin; do
+            app=${pair%%:*}; name=${pair##*:}
+            mkdir -p out/$name/public
+            cp -R apps/$app/build/web/. out/$name/public/
+            cp -R server/. out/$name/
+          done
+      - run: npm install -g vercel
+      - name: Deploy main app
+        working-directory: out/main
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID_MAIN }}
+        run: vercel deploy --prod --yes --token "$VERCEL_TOKEN"
+      - name: Deploy admin panel
+        working-directory: out/admin
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID_ADMIN }}
+        run: vercel deploy --prod --yes --token "$VERCEL_TOKEN"

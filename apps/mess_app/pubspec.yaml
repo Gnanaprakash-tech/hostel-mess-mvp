@@ -1,0 +1,13 @@
+name: mess_app
+description: Hostel mess website (PWA)
+publish_to: none
+version: 0.1.0
+environment:
+  sdk: ">=3.3.0 <4.0.0"
+dependencies:
+  flutter:
+    sdk: flutter
+  mess_core:
+    path: ../../packages/mess_core
+flutter:
+  uses-material-design: true
